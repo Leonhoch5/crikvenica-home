@@ -1,7 +1,7 @@
 {
     "hero": {
-        "headline": "Benvenuti a Crikvenica Villas",
-        "subheadline": "Arroccato sopra il Mare Adriatico, Crikvenica Villas è una raccolta di ville in pietra restaurate a Crikvenica, sulla costa del Quarnero in Croazia.",
+        "headline": "Tre case in pietra sopra la baia",
+        "subheadline": "Case dell’Ottocento restaurate su una collina tranquilla, a tre chilometri dalle spiagge di Crikvenica. Ognuna ha il suo giardino, la sua piscina e la vista su Krk.",
         "cta": "Esplora le ville",
         "note": "Circondate da vigneti, uliveti e erbe mediterranee"
     },
@@ -32,6 +32,20 @@
             "title": "Crikvenica, Croazia",
             "text": "Sulla costa del Quarnero in Croazia, circondata da mare, colline e verde mediterraneo.",
             "mapTitle": "Mappa di Crikvenica, Croazia"
+        },
+        "grounds": {
+            "title": "Viti, ulivi, fichi e lavanda"
+        },
+        "rooms": {
+            "title": "Stanze antiche, rimaste tali",
+            "prev": "Foto precedenti",
+            "next": "Foto successive"
+        },
+        "place": {
+            "title": "Vicino alla città, lontano dalla folla"
+        },
+        "others": {
+            "title": "Le altre due case"
         }
     },
     "villas": {
@@ -100,5 +114,39 @@
     },
     "language": {
         "label": "Lingua"
+    },
+    "nav": {
+        "villas": "Ville",
+        "grounds": "La tenuta",
+        "contact": "Contatti",
+        "allVillas": "Tutte le ville"
+    },
+    "doors": {
+        "title": "Qual è la vostra porta?",
+        "we": "Siamo in",
+        "guests": "",
+        "fewer": "Un ospite in meno",
+        "more": "Un ospite in più",
+        "fits": "C’è posto per {count}",
+        "tooSmall": "Troppo piccola per {count}"
+    },
+    "booking": {
+        "title": "Quando vorreste venire?",
+        "pickArrival": "Scegliete il giorno di arrivo.",
+        "pickDeparture": "Arrivo il {date}. Ora scegliete il giorno di partenza.",
+        "clear": "Cancella le date",
+        "free": "Libero",
+        "taken": "Occupato",
+        "changeover": "Giorno di cambio",
+        "nights": "{count, plural, one {# notte} other {# notti}}",
+        "estimate": "Prezzo indicativo",
+        "estimateNote": "Calcolato dai prezzi pubblicati per notte. Tassa di soggiorno ed extra non sono inclusi.",
+        "noEstimate": "Vi confermeremo il prezzo per queste date via e-mail.",
+        "minStay": "Il soggiorno minimo in questo periodo è di {count, plural, one {# notte} other {# notti}}.",
+        "unavailable": "Al momento il calendario non è disponibile. Inviateci le vostre date qui sotto e le controlleremo per voi.",
+        "ask": "Richiedi queste date",
+        "arrival": "Arrivo",
+        "departure": "Partenza",
+        "order": "La partenza deve essere dopo l’arrivo."
     }
 }

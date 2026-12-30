@@ -1,7 +1,7 @@
 {
     "hero": {
-        "headline": "Welcome to Crikvenica Villas",
-        "subheadline": "Perched on a peaceful hillside above the Adriatic Sea, just three kilometres from the beaches and lively promenade of Crikvenica, Crikvenica Villas is a unique collection of three beautifully restored stone villas on Croatia's stunning Kvarner coast.",
+        "headline": "Three stone houses above the bay",
+        "subheadline": "Restored 19th-century houses on a quiet hillside, three kilometres from the beaches of Crikvenica. Each has its own garden, its own pool and a view across to Krk.",
         "cta": "Explore the villas",
         "note": "Surrounded by vineyards, olive groves, lavender, rosemary, and fragrant Mediterranean herbs"
     },
@@ -32,6 +32,20 @@
             "title": "Crikvenica, Croatia",
             "text": "Set on Croatia's Kvarner coast, surrounded by sea, hills, and Mediterranean greenery.",
             "mapTitle": "Map of Crikvenica, Croatia"
+        },
+        "grounds": {
+            "title": "Vines, olives, figs and lavender"
+        },
+        "rooms": {
+            "title": "Old rooms, kept that way",
+            "prev": "Previous photos",
+            "next": "Next photos"
+        },
+        "place": {
+            "title": "Close to town, away from the crowds"
+        },
+        "others": {
+            "title": "The other two houses"
         }
     },
     "villas": {
@@ -100,5 +114,39 @@
     },
     "language": {
         "label": "Language"
+    },
+    "nav": {
+        "villas": "Villas",
+        "grounds": "The grounds",
+        "contact": "Contact",
+        "allVillas": "All villas"
+    },
+    "doors": {
+        "title": "Which door is yours?",
+        "we": "We are",
+        "guests": "{count, plural, one {guest} other {guests}}",
+        "fewer": "One guest fewer",
+        "more": "One guest more",
+        "fits": "Room for {count}",
+        "tooSmall": "Too small for {count}"
+    },
+    "booking": {
+        "title": "When would you like to come?",
+        "pickArrival": "Choose the day you arrive.",
+        "pickDeparture": "Arriving {date}. Now choose the day you leave.",
+        "clear": "Clear dates",
+        "free": "Free",
+        "taken": "Booked",
+        "changeover": "Changeover day",
+        "nights": "{count, plural, one {# night} other {# nights}}",
+        "estimate": "Estimated price",
+        "estimateNote": "From the published nightly prices. Tourist tax and extras are not included.",
+        "noEstimate": "We’ll confirm the price for these dates by email.",
+        "minStay": "The minimum stay for these dates is {count, plural, one {# night} other {# nights}}.",
+        "unavailable": "The calendar can’t be loaded right now. Send us your dates below and we’ll check them for you.",
+        "ask": "Ask for these dates",
+        "arrival": "Arrival",
+        "departure": "Departure",
+        "order": "The departure has to be after the arrival."
     }
 }

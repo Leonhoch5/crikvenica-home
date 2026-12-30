@@ -1,67 +1,97 @@
-export type AvailabilityDay = {
-    date: string;
-    is_occupied: boolean;
-    is_start: boolean;
-    is_end: boolean;
-};
+import { HUNDEURLAUB_IDS, getIcalUrls } from "./calendarSources";
+import { isIsoDay } from "./dates";
+import { parseIcal } from "./ical";
+import type { VillaKey } from "./villas";
 
-const VILLA_IDS: Record<string, string> = {
-    ivanka: "6743",
-    milka: "6647",
-    vesna: "6646",
-};
+/**
+ * What is taken on one day. Guests leave in the morning and arrive in the afternoon,
+ * so a changeover day can end one stay and start the next.
+ */
+export type DayStatus = { morning: boolean; night: boolean };
+export type Availability = Record<string, DayStatus>;
 
-export async function getAvailability(villaKey: string): Promise<AvailabilityDay[]> {
-    const id = VILLA_IDS[villaKey];
-    if (!id) return [];
+const REVALIDATE_SECONDS = 3600;
+const TIMEOUT_MS = 8000;
 
-    const now = new Date();
-    const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const url = `https://calendar.hundeurlaub.de/de/api/widgets/accommodation/property/${id}/${yearMonth}/yearly-availability/`;
+/** Turns the hundeurlaub.de reply into day statuses, or null if it isn't a usable calendar. */
+export function parseHundeurlaub(data: unknown): Availability | null {
+  if (!data || typeof data !== "object") return null;
+  // Current replies nest the days under "availability"; older ones had them at the top level.
+  const source = "availability" in data ? data.availability : data;
+  if (!source || typeof source !== "object") return null;
 
-    try {
-        const res = await fetch(url, { next: { revalidate: 3600 } });
-        if (!res.ok) return [];
-        const data: unknown = await res.json();
-        const availability = isAvailabilityResponse(data)
-            ? data.availability
-            : isAvailabilityMap(data)
-                ? data
-                : {};
+  const days: Availability = {};
+  for (const [date, value] of Object.entries(source)) {
+    if (!isIsoDay(date) || !value || typeof value !== "object") continue;
+    const { is_occupied, is_start, is_end } = value as Record<string, unknown>;
+    if (typeof is_occupied !== "boolean") continue;
+    days[date] = {
+      morning: is_end === true || (is_occupied && is_start !== true),
+      night: is_start === true || (is_occupied && is_end !== true),
+    };
+  }
+  return Object.keys(days).length > 0 ? days : null;
+}
 
-        return Object.entries(availability).map(([date, v]) => ({
-            date,
-            is_occupied: v.is_occupied,
-            is_start: v.is_start,
-            is_end: v.is_end,
-        }));
-    } catch {
-        return [];
+/**
+ * Adds the bookings from other calendars. Only the first calendar lists free days,
+ * so days it doesn't cover stay unknown.
+ */
+export function mergeAvailability(base: Availability, others: Availability[]): Availability {
+  return Object.fromEntries(
+    Object.entries(base).map(([date, status]) => [
+      date,
+      {
+        morning: status.morning || others.some((other) => other[date]?.morning),
+        night: status.night || others.some((other) => other[date]?.night),
+      },
+    ]),
+  );
+}
+
+async function load(url: string): Promise<Response> {
+  const response = await fetch(url, {
+    next: { revalidate: REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response;
+}
+
+async function loadHundeurlaub(villa: VillaKey): Promise<Availability | null> {
+  const yearMonth = new Date().toISOString().slice(0, 7);
+  const response = await load(
+    `https://calendar.hundeurlaub.de/de/api/widgets/accommodation/property/${HUNDEURLAUB_IDS[villa]}/${yearMonth}/yearly-availability/`,
+  );
+  return parseHundeurlaub(await response.json());
+}
+
+/**
+ * Availability from every calendar of a villa, or null if any of them can't be read.
+ * Showing nothing is safer than showing a booked week as free.
+ */
+export async function getAvailability(villa: VillaKey): Promise<Availability | null> {
+  const sources: { name: string; result: Promise<Availability | null> }[] = [
+    { name: "hundeurlaub.de", result: loadHundeurlaub(villa) },
+    ...getIcalUrls(villa).map((url, index) => ({
+      name: `iCal ${index + 1}`,
+      result: load(url).then((response) => response.text()).then(parseIcal),
+    })),
+  ];
+
+  const results = await Promise.allSettled(sources.map((source) => source.result));
+  const calendars: Availability[] = [];
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled" && result.value) {
+      calendars.push(result.value);
+      return;
     }
-}
+    // The link itself is left out of the log: iCal links are private.
+    const reason = result.status === "rejected" ? String(result.reason) : "unexpected format";
+    console.error(`Calendar "${sources[index].name}" for ${villa} failed: ${reason}`);
+  });
 
-type AvailabilityMap = Record<string, AvailabilityDayFlags>;
-
-type AvailabilityDayFlags = Pick<AvailabilityDay, "is_occupied" | "is_start" | "is_end">;
-
-type AvailabilityResponse = {
-    availability: AvailabilityMap;
-};
-
-function isAvailabilityDay(value: unknown): value is AvailabilityDayFlags {
-    if (!value || typeof value !== "object") return false;
-    const day = value as Record<string, unknown>;
-    return typeof day.is_occupied === "boolean"
-        && typeof day.is_start === "boolean"
-        && typeof day.is_end === "boolean";
-}
-
-function isAvailabilityMap(value: unknown): value is AvailabilityMap {
-    if (!value || typeof value !== "object") return false;
-    return Object.values(value).every(isAvailabilityDay);
-}
-
-function isAvailabilityResponse(value: unknown): value is AvailabilityResponse {
-    if (!value || typeof value !== "object") return false;
-    return "availability" in value && isAvailabilityMap(value.availability);
+  if (calendars.length !== sources.length) return null;
+  const [base, ...others] = calendars;
+  return mergeAvailability(base, others);
 }

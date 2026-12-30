@@ -1,17 +1,20 @@
 import type { MetadataRoute } from "next";
 import { supportedLocales } from "./i18n/getMessages";
-
-const siteUrl = "https://crikvenica-villas.com";
+import { languageAlternates } from "./lib/site";
+import { villas } from "./lib/villas";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const languages = Object.fromEntries(
-        supportedLocales.map((locale) => [locale, `${siteUrl}/${locale}`]),
-    );
+  const paths = ["", ...villas.map((villa) => `/${villa.key}`)];
 
-    return supportedLocales.map((locale) => ({
-        url: `${siteUrl}/${locale}`,
-        changeFrequency: "monthly",
-        priority: locale === "en" ? 1 : 0.8,
+  return paths.flatMap((path) =>
+    supportedLocales.map((locale) => {
+      const { canonical, languages } = languageAlternates(locale, path);
+      return {
+        url: canonical,
+        changeFrequency: "monthly" as const,
+        priority: locale === "en" && path === "" ? 1 : 0.8,
         alternates: { languages },
-    }));
+      };
+    }),
+  );
 }

@@ -1,57 +1,31 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { supportedLocales } from "../i18n/getMessages";
 
-type LanguageSwitcherProps = {
-  value: "en" | "de" | "hr" | "it";
-  label: string;
-};
-
-const options = [
-  { value: "en", label: "EN" },
-  { value: "de", label: "DE" },
-  { value: "hr", label: "HR" },
-  { value: "it", label: "IT" },
-] as const;
-
-export function LanguageSwitcher({ value, label }: LanguageSwitcherProps) {
-  const router = useRouter();
-
-  function setLocale(nextLocale: (typeof options)[number]["value"]) {
-    if (nextLocale === value) return;
-
-    const oneYear = 60 * 60 * 24 * 365;
-    document.cookie = `locale=${nextLocale}; Max-Age=${oneYear}; Path=/; SameSite=Lax`;
-    router.push(`/${nextLocale}`);
-  }
+export function LanguageSwitcher() {
+  const t = useTranslations("language");
+  const active = useLocale();
+  const pathname = usePathname();
+  const rest = pathname.split("/").slice(2).join("/");
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden text-xs font-medium tracking-[0.22em] text-foreground/60 sm:inline">
-        {label}
-      </span>
-      <div className="inline-flex overflow-hidden rounded-full border border-foreground/10 bg-background/70 backdrop-blur">
-        {options.map((opt) => {
-          const isActive = opt.value === value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setLocale(opt.value)}
-              aria-pressed={isActive}
-              className={
-                "h-9 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/35 " +
-                (isActive
-                  ? "bg-foreground text-background"
-                  : "text-foreground/70 hover:bg-foreground/5")
-              }
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <nav aria-label={t("label")} className="flex">
+      {supportedLocales.map((locale) => (
+        <Link
+          key={locale}
+          href={`/${locale}${rest ? `/${rest}` : ""}`}
+          hrefLang={locale}
+          aria-current={locale === active ? "true" : undefined}
+          className={`flex h-11 min-w-10 items-center justify-center text-base ${
+            locale === active ? "font-semibold underline underline-offset-4" : "text-muted hover:text-shutter"
+          }`}
+        >
+          {locale.toUpperCase()}
+        </Link>
+      ))}
+    </nav>
   );
 }

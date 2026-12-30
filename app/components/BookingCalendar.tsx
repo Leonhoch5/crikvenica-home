@@ -1,97 +1,87 @@
 "use client";
 
 import * as React from "react";
-import { DayPicker, DateRange } from "react-day-picker";
-import { de, enUS, hr, it } from "date-fns/locale";
-import { AvailabilityDay } from "../lib/availability";
+import { DayPicker } from "react-day-picker";
+import { de, enGB, hr, it } from "date-fns/locale";
+import { useLocale, useTranslations } from "next-intl";
+import type { Availability, DayStatus } from "../lib/availability";
+import { addDays, fromIso, toIso } from "../lib/dates";
+import { canArrive, canStay } from "../lib/stay";
 
-const DATE_FNS_LOCALES: Record<string, typeof de> = { de, en: enUS, hr, it };
+const DATE_FNS_LOCALES = { de, en: enGB, hr, it };
 
 type BookingCalendarProps = {
-    availability: AvailabilityDay[];
-    locale?: string;
-    onSelectRange?: (range: DateRange | undefined) => void;
+  availability: Availability;
+  arrival: string;
+  departure: string;
+  onChange: (arrival: string, departure: string) => void;
 };
 
-// Minimum px width a single month needs so days/weekday labels don't get cramped.
-const MIN_MONTH_WIDTH = 220;
-const MONTH_GAP = 22;
+export function BookingCalendar({ availability, arrival, departure, onChange }: BookingCalendarProps) {
+  const t = useTranslations("booking");
+  const locale = useLocale() as keyof typeof DATE_FNS_LOCALES;
+  const today = toIso(new Date());
+  const lastKnown = Object.keys(availability).reduce((last, day) => (day > last ? day : last), today);
 
-function useMonthCount(containerRef: React.RefObject<HTMLDivElement | null>) {
-    const [count, setCount] = React.useState(1);
+  // Open on the first month with a free week, not on months that are fully booked.
+  const firstFreeWeek = Object.keys(availability)
+    .sort()
+    .find((day) => canArrive(availability, day, today) && canStay(availability, day, addDays(day, 7)));
 
-    React.useEffect(() => {
-        const element = containerRef.current;
-        if (!element) return;
+  // With an arrival chosen, the next click sets the departure if every night in between is free.
+  const choosingDeparture = arrival !== "" && departure === "";
+  const isDeparture = (day: string) => choosingDeparture && canStay(availability, arrival, day);
+  const isSelectable = (day: string) => isDeparture(day) || canArrive(availability, day, today);
 
-        function computeFromWidth(width: number) {
-            // Base the month count on the calendar's own container, not the viewport,
-            // since the container can be much narrower than the window (e.g. inside a modal column).
-            const fitting = Math.floor((width + MONTH_GAP) / (MIN_MONTH_WIDTH + MONTH_GAP));
-            setCount(Math.min(3, Math.max(1, fitting)));
-        }
+  function choose(day: string) {
+    if (isDeparture(day)) onChange(arrival, day);
+    else if (canArrive(availability, day, today)) onChange(day, "");
+  }
 
-        computeFromWidth(element.getBoundingClientRect().width);
+  const isDay = (test: (status: DayStatus) => boolean) => (date: Date) => {
+    const day = toIso(date);
+    const status = availability[day];
+    return day >= today && status !== undefined && test(status);
+  };
 
-        const observer = new ResizeObserver((entries) => {
-            const entry = entries[0];
-            if (entry) computeFromWidth(entry.contentRect.width);
-        });
-        observer.observe(element);
-        return () => observer.disconnect();
-    }, [containerRef]);
-
-    return count;
-}
-
-export function BookingCalendar({ availability, locale = "de", onSelectRange }: BookingCalendarProps) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const containerRef = React.useRef<HTMLDivElement | null>(null);
-    const monthCount = useMonthCount(containerRef);
-
-    const available: Date[] = [];
-    const booked: Date[] = [];
-
-    for (const day of availability) {
-        const [y, m, d] = day.date.split("-").map(Number);
-        const date = new Date(y, m - 1, d);
-        if (day.is_occupied) {
-            if (date >= today) booked.push(date);
-        } else if (date >= today) {
-            available.push(date);
-        }
-    }
-
-    const dateFnsLocale = DATE_FNS_LOCALES[locale] ?? de;
-
-    const monthsClassName =
-        monthCount === 3
-            ? "grid grid-cols-3 gap-6"
-            : monthCount === 2
-                ? "grid grid-cols-2 gap-6"
-                : "grid grid-cols-1 gap-6";
-
-    return (
-        <div ref={containerRef} className="relative w-full overflow-x-auto pt-10">
-            <DayPicker
-                locale={dateFnsLocale}
-                numberOfMonths={monthCount}
-                defaultMonth={today}
-                disabled={[{ before: today }, ...booked]}
-                startMonth={today}
-                mode="range"
-                onSelect={onSelectRange}
-                showOutsideDays
-                modifiers={{ available, booked }}
-                modifiersClassNames={{
-                    available: "rdp-available",
-                    booked: "rdp-booked",
-                }}
-                classNames={{
-                    months: monthsClassName,
-                }}
-            />
-        </div>
-    );
+  return (
+    <div>
+      <DayPicker
+        mode="range"
+        locale={DATE_FNS_LOCALES[locale]}
+        numberOfMonths={2}
+        startMonth={fromIso(today)}
+        defaultMonth={fromIso(firstFreeWeek ?? today)}
+        endMonth={fromIso(lastKnown)}
+        selected={arrival ? { from: fromIso(arrival), to: departure ? fromIso(departure) : undefined } : undefined}
+        onSelect={(_, date) => choose(toIso(date))}
+        disabled={(date) => !isSelectable(toIso(date))}
+        modifiers={{
+          free: isDay((status) => !status.morning && !status.night),
+          booked: isDay((status) => status.morning && status.night),
+          morningBooked: isDay((status) => status.morning && !status.night),
+          nightBooked: isDay((status) => !status.morning && status.night),
+          unknown: (date) => toIso(date) < today || availability[toIso(date)] === undefined,
+        }}
+        modifiersClassNames={{
+          free: "day-free",
+          booked: "day-booked",
+          morningBooked: "day-morning-booked",
+          nightBooked: "day-night-booked",
+          unknown: "day-unknown",
+        }}
+      />
+      <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-base text-muted">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="day-free size-5" /> {t("free")}
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="day-booked flex h-5 items-center text-sm">12</span> {t("taken")}
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="day-morning-booked size-5 border border-line" /> {t("changeover")}
+        </li>
+      </ul>
+    </div>
+  );
 }
