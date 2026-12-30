@@ -1,7 +1,7 @@
 {
     "hero": {
-        "headline": "Dobrodošli u Crikvenica Villas",
-        "subheadline": "Smještene iznad Jadranskog mora, Crikvenica Villas je zbirka obnovljenih kamenih vila u Crikvenici na kvarnerskoj obali Hrvatske.",
+        "headline": "Tri kamene kuće iznad zaljeva",
+        "subheadline": "Obnovljene kuće iz 19. stoljeća na mirnoj padini, tri kilometra od plaža Crikvenice. Svaka ima svoj vrt, svoj bazen i pogled prema Krku.",
         "cta": "Istraži vile",
         "note": "Okružene vinogradima, maslinicima i mediteranskim biljem"
     },
@@ -32,6 +32,20 @@
             "title": "Crikvenica, Hrvatska",
             "text": "Na kvarnerskoj obali Hrvatske, okružene morem, brežuljcima i mediteranskim zelenilom.",
             "mapTitle": "Karta Crikvenice, Hrvatska"
+        },
+        "grounds": {
+            "title": "Vinova loza, masline, smokve i lavanda"
+        },
+        "rooms": {
+            "title": "Stare sobe koje su takve i ostale",
+            "prev": "Prethodne fotografije",
+            "next": "Sljedeće fotografije"
+        },
+        "place": {
+            "title": "Blizu grada, daleko od gužve"
+        },
+        "others": {
+            "title": "Druge dvije kuće"
         }
     },
     "villas": {
@@ -100,5 +114,39 @@
     },
     "language": {
         "label": "Jezik"
+    },
+    "nav": {
+        "villas": "Vile",
+        "grounds": "Imanje",
+        "contact": "Kontakt",
+        "allVillas": "Sve vile"
+    },
+    "doors": {
+        "title": "Koja su vrata vaša?",
+        "we": "Broj gostiju:",
+        "guests": "",
+        "fewer": "Jedan gost manje",
+        "more": "Jedan gost više",
+        "fits": "Dovoljno mjesta (gostiju: {count})",
+        "tooSmall": "Premalo mjesta (gostiju: {count})"
+    },
+    "booking": {
+        "title": "Kada želite doći?",
+        "pickArrival": "Odaberite dan dolaska.",
+        "pickDeparture": "Dolazak {date}. Sada odaberite dan odlaska.",
+        "clear": "Obriši datume",
+        "free": "Slobodno",
+        "taken": "Zauzeto",
+        "changeover": "Dan smjene gostiju",
+        "nights": "{count, plural, one {# noć} few {# noći} other {# noći}}",
+        "estimate": "Okvirna cijena",
+        "estimateNote": "Izračunato prema objavljenim cijenama po noći. Boravišna pristojba i dodaci nisu uključeni.",
+        "noEstimate": "Cijenu za ove datume potvrdit ćemo e-mailom.",
+        "minStay": "Najkraći boravak u tom razdoblju je {count, plural, one {# noć} few {# noći} other {# noći}}.",
+        "unavailable": "Kalendar se trenutačno ne može učitati. Pošaljite nam željene datume u nastavku i provjerit ćemo ih za vas.",
+        "ask": "Pošalji upit za ove datume",
+        "arrival": "Dolazak",
+        "departure": "Odlazak",
+        "order": "Odlazak mora biti nakon dolaska."
     }
 }

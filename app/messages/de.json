@@ -1,7 +1,7 @@
 {
     "hero": {
-        "headline": "Willkommen bei Crikvenica Villas",
-        "subheadline": "Hoch über der Adria ist Crikvenica Villas eine Sammlung restaurierter Steinvillen in Crikvenica an Kroatiens Kvarnerküste.",
+        "headline": "Drei Steinhäuser über der Bucht",
+        "subheadline": "Restaurierte Häuser aus dem 19. Jahrhundert an einem ruhigen Hang, drei Kilometer von den Stränden von Crikvenica. Jedes hat seinen eigenen Garten, seinen eigenen Pool und den Blick hinüber nach Krk.",
         "cta": "Villen entdecken",
         "note": "Umgeben von Weinbergen, Olivenhainen und mediterranen Kräutern"
     },
@@ -32,6 +32,20 @@
             "title": "Crikvenica, Kroatien",
             "text": "An Kroatiens Kvarnerküste gelegen, umgeben von Meer, Hügeln und mediterranem Grün.",
             "mapTitle": "Karte von Crikvenica, Kroatien"
+        },
+        "grounds": {
+            "title": "Wein, Oliven, Feigen und Lavendel"
+        },
+        "rooms": {
+            "title": "Alte Räume, die alt sein dürfen",
+            "prev": "Vorherige Fotos",
+            "next": "Nächste Fotos"
+        },
+        "place": {
+            "title": "Nah an der Stadt, fern vom Trubel"
+        },
+        "others": {
+            "title": "Die anderen beiden Häuser"
         }
     },
     "villas": {
@@ -100,5 +114,39 @@
     },
     "language": {
         "label": "Sprache"
+    },
+    "nav": {
+        "villas": "Villen",
+        "grounds": "Das Anwesen",
+        "contact": "Kontakt",
+        "allVillas": "Alle Villen"
+    },
+    "doors": {
+        "title": "Welche Tür ist Ihre?",
+        "we": "Wir sind",
+        "guests": "{count, plural, one {Gast} other {Gäste}}",
+        "fewer": "Ein Gast weniger",
+        "more": "Ein Gast mehr",
+        "fits": "Platz für {count}",
+        "tooSmall": "Zu klein für {count}"
+    },
+    "booking": {
+        "title": "Wann möchten Sie kommen?",
+        "pickArrival": "Wählen Sie Ihren Anreisetag.",
+        "pickDeparture": "Anreise am {date}. Wählen Sie jetzt den Abreisetag.",
+        "clear": "Daten löschen",
+        "free": "Frei",
+        "taken": "Belegt",
+        "changeover": "Wechseltag",
+        "nights": "{count, plural, one {# Nacht} other {# Nächte}}",
+        "estimate": "Voraussichtlicher Preis",
+        "estimateNote": "Berechnet aus den veröffentlichten Preisen pro Nacht. Kurtaxe und Extras sind nicht enthalten.",
+        "noEstimate": "Den Preis für diesen Zeitraum bestätigen wir per E-Mail.",
+        "minStay": "Der Mindestaufenthalt in diesem Zeitraum beträgt {count, plural, one {# Nacht} other {# Nächte}}.",
+        "unavailable": "Der Kalender lässt sich gerade nicht laden. Schicken Sie uns unten Ihre Wunschdaten, wir prüfen sie für Sie.",
+        "ask": "Diesen Zeitraum anfragen",
+        "arrival": "Anreise",
+        "departure": "Abreise",
+        "order": "Die Abreise muss nach der Anreise liegen."
     }
 }

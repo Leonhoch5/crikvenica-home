@@ -28,3 +28,7 @@ export async function getMessages(locale: string): Promise<AbstractIntlMessages>
       return (await import("../messages/en.json")).default;
   }
 }
+
+export function isSupportedLocale(value: string): value is SupportedLocale {
+  return (supportedLocales as readonly string[]).includes(value);
+}

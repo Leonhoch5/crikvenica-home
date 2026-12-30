@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { isIsoDay } from "../../lib/dates";
 
 export const runtime = "nodejs";
 
@@ -25,6 +26,8 @@ type ContactPayload = {
   name: string;
   email: string;
   message: string;
+  arrival?: string;
+  departure?: string;
   recaptchaToken?: string;
   website?: string; // honeypot — must be empty
 };
@@ -63,6 +66,7 @@ function escapeHtml(str: string): string {
 
 function buildHtmlEmail(
   villa: string,
+  dates: string,
   name: string,
   email: string,
   message: string,
@@ -89,6 +93,7 @@ function buildHtmlEmail(
 <div class="wrap">
   <h2>New booking inquiry received via ${escapeHtml(host)}</h2>
   <div class="field"><div class="label">Property</div><div class="value">${escapeHtml(villa)}</div></div>
+  <div class="field"><div class="label">Dates</div><div class="value">${escapeHtml(dates)}</div></div>
   <div class="field"><div class="label">Guest</div><div class="value">${escapeHtml(name)}</div></div>
   <div class="field"><div class="label">Email</div><div class="value"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></div></div>
   <div class="field"><div class="label">Message</div><div class="msg">${escapeHtml(message)}</div></div>
@@ -125,6 +130,10 @@ export async function POST(request: Request) {
   const email = isNonEmptyString(payload.email) ? payload.email.trim() : "";
   const message = isNonEmptyString(payload.message) ? payload.message.trim() : "";
 
+  const arrival = isIsoDay(payload.arrival) ? payload.arrival : "";
+  const departure = isIsoDay(payload.departure) ? payload.departure : "";
+  const dates = arrival || departure ? `${arrival || "?"} to ${departure || "?"}` : "No dates given";
+
   if (!villa || !name || !email || !message) {
     return NextResponse.json({ ok: false, error: "missing_fields" }, { status: 400 });
   }
@@ -158,6 +167,7 @@ export async function POST(request: Request) {
   const subject = `Booking inquiry for ${villa}`;
   const plainText = [
     `Property: ${villa}`,
+    `Dates: ${dates}`,
     `Guest: ${name}`,
     `Email: ${email}`,
     "",
@@ -173,7 +183,7 @@ export async function POST(request: Request) {
       replyTo: email,
       subject,
       text: plainText,
-      html: buildHtmlEmail(villa, name, email, message, origin),
+      html: buildHtmlEmail(villa, dates, name, email, message, origin),
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

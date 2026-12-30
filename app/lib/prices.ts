@@ -1,25 +1,23 @@
+import { HUNDEURLAUB_IDS } from "./calendarSources";
+import type { VillaKey } from "./villas";
+
 export type SeasonPrice = {
     season: string;
     dateRange: string;
     perNight: string;
     perWeek: string;
     maxPersons: string;
+    minNights: number;
 };
 
-const VILLA_IDS: Record<string, string> = {
-    ivanka: "6743",
-    milka: "6647",
-    vesna: "6646",
-};
-
-export async function getVillaPrices(villaKey: string): Promise<SeasonPrice[]> {
-    const id = VILLA_IDS[villaKey];
-    if (!id) return [];
+export async function getVillaPrices(villaKey: VillaKey): Promise<SeasonPrice[]> {
+    const id = HUNDEURLAUB_IDS[villaKey];
 
     try {
         const res = await fetch(`https://www.hundeurlaub.de/objekt/${id}`, {
             next: { revalidate: 86400 },
             headers: { "User-Agent": "Mozilla/5.0" },
+            signal: AbortSignal.timeout(8000),
         });
         if (!res.ok) return [];
         const html = await res.text();
@@ -51,7 +49,9 @@ export async function getVillaPrices(villaKey: string): Promise<SeasonPrice[]> {
             const afterWeek = weekIdx !== -1 ? block.slice(weekIdx) : "";
             const perWeek = afterWeek.match(/[\d.]+,\d{2} €/)?.[0] ?? allPrices[1] ?? "";
 
-            return { season, dateRange, perNight, perWeek, maxPersons };
+            const minNights = Number(block.match(/Mindestaufenthalt (\d+)/)?.[1] ?? 1);
+
+            return { season, dateRange, perNight, perWeek, maxPersons, minNights };
         }).filter((p) => p.season && p.dateRange);
     } catch {
         return [];

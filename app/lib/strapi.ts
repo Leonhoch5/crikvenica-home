@@ -1,4 +1,4 @@
-import { villas as localVillas, villaImagesByKey } from "./villas";
+import { villas as localVillas, villaImagesByKey, type VillaKey } from "./villas";
 
 type StrapiMedia = {
     url?: string;
@@ -22,7 +22,7 @@ type StrapiVillaEntry = {
 };
 
 export type VillaContent = {
-    key: string;
+    key: VillaKey;
     name: string;
     bedrooms: number | string;
     bathrooms: number | string;
@@ -31,6 +31,8 @@ export type VillaContent = {
     longDescription: string | null;
     images: readonly string[];
 };
+
+type CmsVilla = Omit<VillaContent, "key"> & { key: string };
 
 function normalizeEntry(entry: StrapiVillaEntry): StrapiVillaEntry {
     return entry.attributes ?? entry;
@@ -78,7 +80,7 @@ function extractMediaUrls(images: StrapiVillaEntry["images"], baseUrl: URL) {
         .filter((url): url is string => Boolean(url));
 }
 
-async function fetchStrapiVillas(locale: string): Promise<VillaContent[]> {
+async function fetchStrapiVillas(locale: string): Promise<CmsVilla[]> {
     const baseUrl = getStrapiBaseUrl();
     if (!baseUrl) {
         return [];
@@ -126,7 +128,7 @@ async function fetchStrapiVillas(locale: string): Promise<VillaContent[]> {
                 shortDescription: item.shortDescription ?? null,
                 longDescription: item.longDescription ?? null,
                 images,
-            } satisfies VillaContent;
+            } satisfies CmsVilla;
         })
         .filter((item) => isNonEmptyString(item.key) && isNonEmptyString(item.name));
 }
@@ -194,8 +196,8 @@ export async function getPageContent(locale: string): Promise<PageContent | null
 }
 
 export async function getVillaContent(locale: string): Promise<VillaContent[]> {
-    const strapiVillas = await fetchStrapiVillas(locale).catch(() => [] as VillaContent[]);
-    const strapiByKey = new Map(strapiVillas.map((villa) => [villa.key, villa]));
+    const strapiVillas = await fetchStrapiVillas(locale).catch(() => [] as CmsVilla[]);
+    const strapiByKey = new Map<string, CmsVilla>(strapiVillas.map((villa) => [villa.key, villa]));
 
     return localVillas.map((villa) => {
         const cmsVilla = strapiByKey.get(villa.key);

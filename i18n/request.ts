@@ -1,26 +1,12 @@
-import { cookies } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { defaultLocale, getMessages, supportedLocales, type SupportedLocale } from "../app/i18n/getMessages";
 
-const supportedLocales = ["en", "de", "hr", "it"] as const;
-type SupportedLocale = (typeof supportedLocales)[number];
-
-const defaultLocale: SupportedLocale = "en";
-
-function toSupportedLocale(value: string | undefined): SupportedLocale {
-  if (!value) return defaultLocale;
-  return (supportedLocales as readonly string[]).includes(value)
-    ? (value as SupportedLocale)
+// The language comes from the address (/de, /hr, ...), so every link opens in the right one.
+export default getRequestConfig(async ({ locale, requestLocale }) => {
+  const requested = locale ?? (await requestLocale);
+  const resolved = (supportedLocales as readonly string[]).includes(requested ?? "")
+    ? (requested as SupportedLocale)
     : defaultLocale;
-}
 
-export default getRequestConfig(async () => {
-  const cookieStore = await cookies();
-  const locale = toSupportedLocale(cookieStore.get("locale")?.value);
-
-  const messages = (await import(`../app/messages/${locale}.json`)).default;
-
-  return {
-    locale,
-    messages,
-  };
+  return { locale: resolved, messages: await getMessages(resolved) };
 });

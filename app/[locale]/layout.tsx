@@ -1,53 +1,34 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { defaultLocale, getMessages, supportedLocales, type SupportedLocale } from "../i18n/getMessages";
+import { setRequestLocale } from "next-intl/server";
+import { getMessages, isSupportedLocale, supportedLocales } from "../i18n/getMessages";
+import { languageAlternates } from "../lib/site";
 
-const siteUrl = "https://crikvenica-villas.com";
+// Calendars and prices are refreshed in the background, at most this many seconds apart.
+export const revalidate = 900;
 
-function isSupportedLocale(value: string): value is SupportedLocale {
-    return (supportedLocales as readonly string[]).includes(value);
-}
+type LocaleParams = { params: Promise<{ locale: string }> };
 
 export function generateStaticParams() {
-    return supportedLocales.map((locale) => ({ locale }));
+  return supportedLocales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-    params,
-}: {
-    params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-    const { locale: value } = await params;
-    const locale = isSupportedLocale(value) ? value : defaultLocale;
-    const languages = Object.fromEntries(
-        supportedLocales.map((supportedLocale) => [supportedLocale, `${siteUrl}/${supportedLocale}`]),
-    );
-
-    return {
-        alternates: {
-            canonical: `${siteUrl}/${locale}`,
-            languages,
-        },
-    };
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const { locale } = await params;
+  return isSupportedLocale(locale) ? { alternates: languageAlternates(locale) } : {};
 }
 
-export default async function LocaleLayout({
-    children,
-    params,
-}: Readonly<{
-    children: React.ReactNode;
-    params: Promise<{ locale: string }>;
-}>) {
-    const { locale: value } = await params;
-    if (!isSupportedLocale(value)) notFound();
+export default async function LocaleLayout({ children, params }: LocaleParams & { children: React.ReactNode }) {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) notFound();
+  setRequestLocale(locale);
 
-    const messages = await getMessages(value);
-    return (
-        <div lang={value}>
-            <NextIntlClientProvider locale={value} messages={messages}>
-                {children}
-            </NextIntlClientProvider>
-        </div>
-    );
+  return (
+    <div lang={locale}>
+      <NextIntlClientProvider locale={locale} messages={await getMessages(locale)} timeZone="Europe/Zagreb">
+        {children}
+      </NextIntlClientProvider>
+    </div>
+  );
 }
